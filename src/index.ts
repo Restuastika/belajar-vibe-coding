@@ -1,5 +1,5 @@
 import { swagger } from "@elysiajs/swagger";
-import { Elysia } from "elysia";
+import { Elysia, t } from "elysia";
 import { checkDatabaseConnection } from "./db/index.ts";
 import { userRoute } from "./routes/user-route.ts";
 
@@ -47,6 +47,22 @@ export const app = new Elysia()
       message: "Bun + ElysiaJS + Drizzle + MySQL starter is running",
     }),
     {
+      response: {
+        200: t.Object(
+          {
+            status: t.String({ example: "ok" }),
+            message: t.String({
+              example: "Bun + ElysiaJS + Drizzle + MySQL starter is running",
+            }),
+          },
+          {
+            example: {
+              status: "ok",
+              message: "Bun + ElysiaJS + Drizzle + MySQL starter is running",
+            },
+          },
+        ),
+      },
       detail: {
         tags: ["Health"],
         summary: "Root status check",
@@ -73,6 +89,32 @@ export const app = new Elysia()
       };
     },
     {
+      response: {
+        200: t.Object(
+          {
+            status: t.String({ example: "ok" }),
+            database: t.String({ example: "connected" }),
+          },
+          {
+            example: {
+              status: "ok",
+              database: "connected",
+            },
+          },
+        ),
+        503: t.Object(
+          {
+            status: t.String({ example: "degraded" }),
+            database: t.String({ example: "disconnected" }),
+          },
+          {
+            example: {
+              status: "degraded",
+              database: "disconnected",
+            },
+          },
+        ),
+      },
       detail: {
         tags: ["Health"],
         summary: "Database & server health check",
