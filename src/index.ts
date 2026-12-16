@@ -25,7 +25,9 @@ export const app = new Elysia()
       database: "connected",
     };
   })
-  .use(userRoute)
-  .listen(port);
+  .use(userRoute);
 
-console.log(`Server running at http://localhost:${app.server?.port ?? port}`);
+if (import.meta.main) {
+  app.listen(port);
+  console.log(`Server running at http://localhost:${app.server?.port ?? port}`);
+}
