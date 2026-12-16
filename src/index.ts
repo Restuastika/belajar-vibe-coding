@@ -1,5 +1,6 @@
 import { Elysia } from "elysia";
 import { checkDatabaseConnection } from "./db/index.ts";
+import { userRoute } from "./routes/user-route.ts";
 
 const port = Number(process.env.PORT ?? 3000);
 
@@ -24,6 +25,7 @@ export const app = new Elysia()
       database: "connected",
     };
   })
+  .use(userRoute)
   .listen(port);
 
 console.log(`Server running at http://localhost:${app.server?.port ?? port}`);
