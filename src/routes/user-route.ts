@@ -1,11 +1,26 @@
 import { Elysia, t } from "elysia";
 import {
   EmailAlreadyExistsError,
+  getCurrentUser,
   InvalidCredentialsError,
   loginUser,
   registerUser,
+  UnauthorizedError,
   UserValidationError,
 } from "../services/user-service.ts";
+
+function extractBearerToken(authHeader: string | null): string {
+  if (!authHeader) {
+    throw new UnauthorizedError();
+  }
+
+  const match = authHeader.trim().match(/^Bearer\s+(\S+)$/i);
+  if (!match || !match[1]) {
+    throw new UnauthorizedError();
+  }
+
+  return match[1];
+}
 
 export const userRoute = new Elysia({ prefix: "/api" })
   .onError(({ code, error, set }) => {
@@ -24,6 +39,13 @@ export const userRoute = new Elysia({ prefix: "/api" })
     }
 
     if (error instanceof InvalidCredentialsError) {
+      set.status = 401;
+      return {
+        error: error.message,
+      };
+    }
+
+    if (error instanceof UnauthorizedError) {
       set.status = 401;
       return {
         error: error.message,
@@ -105,4 +127,21 @@ export const userRoute = new Elysia({ prefix: "/api" })
         password: t.String({ minLength: 1 }),
       }),
     },
-  );
+  )
+  .get("/users/current", async ({ request, set }) => {
+    try {
+      const token = extractBearerToken(request.headers.get("authorization"));
+      const user = await getCurrentUser(token);
+      set.status = 200;
+      return user;
+    } catch (error) {
+      if (error instanceof UnauthorizedError) {
+        set.status = 401;
+        return {
+          error: error.message,
+        };
+      }
+
+      throw error;
+    }
+  });

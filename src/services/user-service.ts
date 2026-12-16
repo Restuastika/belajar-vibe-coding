@@ -13,6 +13,13 @@ export interface LoginUserInput {
   password: string;
 }
 
+export interface CurrentUserResponse {
+  id: number;
+  name: string;
+  email: string;
+  created_at: string;
+}
+
 export class EmailAlreadyExistsError extends Error {
   constructor(message = "Email sudah terdaftar") {
     super(message);
@@ -24,6 +31,13 @@ export class InvalidCredentialsError extends Error {
   constructor(message = "Email atau password salah") {
     super(message);
     this.name = "InvalidCredentialsError";
+  }
+}
+
+export class UnauthorizedError extends Error {
+  constructor(message = "Unauthorized") {
+    super(message);
+    this.name = "UnauthorizedError";
   }
 }
 
@@ -137,4 +151,34 @@ export async function loginUser(input: LoginUserInput): Promise<string> {
   });
 
   return token;
+}
+
+export async function getCurrentUser(token: string): Promise<CurrentUserResponse> {
+  const trimmedToken = token.trim();
+  if (!trimmedToken) {
+    throw new UnauthorizedError();
+  }
+
+  const [user] = await db
+    .select({
+      id: users.id,
+      name: users.name,
+      email: users.email,
+      createdAt: users.createdAt,
+    })
+    .from(sessions)
+    .innerJoin(users, eq(sessions.userId, users.id))
+    .where(eq(sessions.token, trimmedToken))
+    .limit(1);
+
+  if (!user) {
+    throw new UnauthorizedError();
+  }
+
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    created_at: user.createdAt.toISOString(),
+  };
 }
