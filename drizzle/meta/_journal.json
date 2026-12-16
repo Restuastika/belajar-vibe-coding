@@ -8,6 +8,13 @@
       "when": 1797320824181,
       "tag": "0000_flashy_proudstar",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1797412786551,
+      "tag": "0001_large_sentinels",
+      "breakpoints": true
     }
   ]
 }
