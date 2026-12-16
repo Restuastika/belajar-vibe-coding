@@ -89,8 +89,12 @@ export const userRoute = new Elysia({ prefix: "/api" })
     },
     {
       body: t.Object({
-        name: t.String({ minLength: 1 }),
-        email: t.String({ minLength: 1, pattern: "^[^\\s@]+@[^\\s@]+$" }),
+        name: t.String({ minLength: 1, maxLength: 255 }),
+        email: t.String({
+          minLength: 1,
+          maxLength: 255,
+          pattern: "^[^\\s@]+@[^\\s@]+$",
+        }),
         password: t.String({ minLength: 1 }),
       }),
     },
@@ -124,7 +128,11 @@ export const userRoute = new Elysia({ prefix: "/api" })
     },
     {
       body: t.Object({
-        email: t.String({ minLength: 1, pattern: "^[^\\s@]+@[^\\s@]+$" }),
+        email: t.String({
+          minLength: 1,
+          maxLength: 255,
+          pattern: "^[^\\s@]+@[^\\s@]+$",
+        }),
         password: t.String({ minLength: 1 }),
       }),
     },
