@@ -76,8 +76,16 @@ export async function registerUser(input: RegisterUserInput): Promise<void> {
     throw new UserValidationError("Nama tidak boleh kosong");
   }
 
+  if (name.length > 255) {
+    throw new UserValidationError("Nama maksimal 255 karakter");
+  }
+
   if (!email || !/^[^\s@]+@[^\s@]+$/.test(email)) {
     throw new UserValidationError("Format email tidak valid");
+  }
+
+  if (email.length > 255) {
+    throw new UserValidationError("Email maksimal 255 karakter");
   }
 
   if (!password) {
