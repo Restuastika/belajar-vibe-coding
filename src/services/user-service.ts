@@ -182,3 +182,22 @@ export async function getCurrentUser(token: string): Promise<CurrentUserResponse
     created_at: user.createdAt.toISOString(),
   };
 }
+
+export async function logoutUser(token: string): Promise<void> {
+  const trimmedToken = token.trim();
+  if (!trimmedToken) {
+    throw new UnauthorizedError();
+  }
+
+  const [session] = await db
+    .select({ id: sessions.id })
+    .from(sessions)
+    .where(eq(sessions.token, trimmedToken))
+    .limit(1);
+
+  if (!session) {
+    throw new UnauthorizedError();
+  }
+
+  await db.delete(sessions).where(eq(sessions.id, session.id));
+}
