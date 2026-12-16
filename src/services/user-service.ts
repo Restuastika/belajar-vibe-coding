@@ -48,6 +48,9 @@ export class UserValidationError extends Error {
   }
 }
 
+/**
+ * Memeriksa apakah error berasal dari pelanggaran unique constraint MySQL (ER_DUP_ENTRY / errno 1062).
+ */
 function isDuplicateEntryError(error: unknown): boolean {
   if (!error || typeof error !== "object") {
     return false;
@@ -67,6 +70,10 @@ function isDuplicateEntryError(error: unknown): boolean {
   );
 }
 
+/**
+ * Mendaftarkan user baru: memvalidasi serta menormalisasi input, memastikan email belum terdaftar,
+ * meng-hash password dengan bcrypt, lalu menyimpan user ke database.
+ */
 export async function registerUser(input: RegisterUserInput): Promise<void> {
   const name = input.name.trim();
   const email = input.email.trim().toLowerCase();
@@ -121,6 +128,10 @@ export async function registerUser(input: RegisterUserInput): Promise<void> {
   }
 }
 
+/**
+ * Mengautentikasi user berdasarkan email dan password, lalu membuat dan menyimpan token session UUID baru.
+ * Mengembalikan token session apabila kredensial valid.
+ */
 export async function loginUser(input: LoginUserInput): Promise<string> {
   const email = input.email.trim().toLowerCase();
   const password = input.password;
@@ -161,6 +172,9 @@ export async function loginUser(input: LoginUserInput): Promise<string> {
   return token;
 }
 
+/**
+ * Mengambil data profil user yang sedang login berdasarkan token session tanpa menyertakan password.
+ */
 export async function getCurrentUser(token: string): Promise<CurrentUserResponse> {
   const trimmedToken = token.trim();
   if (!trimmedToken) {
@@ -191,6 +205,9 @@ export async function getCurrentUser(token: string): Promise<CurrentUserResponse
   };
 }
 
+/**
+ * Melakukan logout dengan memvalidasi keberadaan token di tabel sessions lalu menghapusnya dari database.
+ */
 export async function logoutUser(token: string): Promise<void> {
   const trimmedToken = token.trim();
   if (!trimmedToken) {
