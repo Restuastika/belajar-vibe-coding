@@ -15,6 +15,13 @@
       "when": 1797412786551,
       "tag": "0001_large_sentinels",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "5",
+      "when": 1797414554431,
+      "tag": "0002_bizarre_stryfe",
+      "breakpoints": true
     }
   ]
 }

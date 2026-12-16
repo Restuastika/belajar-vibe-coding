@@ -1,9 +1,14 @@
 import { eq } from "drizzle-orm";
 import { db } from "../db/index.ts";
-import { users } from "../db/schema.ts";
+import { sessions, users } from "../db/schema.ts";
 
 export interface RegisterUserInput {
   name: string;
+  email: string;
+  password: string;
+}
+
+export interface LoginUserInput {
   email: string;
   password: string;
 }
@@ -12,6 +17,13 @@ export class EmailAlreadyExistsError extends Error {
   constructor(message = "Email sudah terdaftar") {
     super(message);
     this.name = "EmailAlreadyExistsError";
+  }
+}
+
+export class InvalidCredentialsError extends Error {
+  constructor(message = "Email atau password salah") {
+    super(message);
+    this.name = "InvalidCredentialsError";
   }
 }
 
@@ -85,4 +97,44 @@ export async function registerUser(input: RegisterUserInput): Promise<void> {
     }
     throw error;
   }
+}
+
+export async function loginUser(input: LoginUserInput): Promise<string> {
+  const email = input.email.trim().toLowerCase();
+  const password = input.password;
+
+  if (!email || !/^[^\s@]+@[^\s@]+$/.test(email)) {
+    throw new UserValidationError("Format email tidak valid");
+  }
+
+  if (!password) {
+    throw new UserValidationError("Password tidak boleh kosong");
+  }
+
+  const [user] = await db
+    .select({
+      id: users.id,
+      password: users.password,
+    })
+    .from(users)
+    .where(eq(users.email, email))
+    .limit(1);
+
+  if (!user) {
+    throw new InvalidCredentialsError();
+  }
+
+  const isPasswordValid = await Bun.password.verify(password, user.password);
+  if (!isPasswordValid) {
+    throw new InvalidCredentialsError();
+  }
+
+  const token = crypto.randomUUID();
+
+  await db.insert(sessions).values({
+    token,
+    userId: user.id,
+  });
+
+  return token;
 }
