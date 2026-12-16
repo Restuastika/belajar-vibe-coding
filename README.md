@@ -27,6 +27,7 @@ Aplikasi ini menyediakan layanan backend API dengan alur autentikasi berbasis se
 ### Daftar Library (`package.json`)
 - **Dependencies (Runtime):**
   - `elysia` (`^1.4.32`) — HTTP server, routing, plugin modular, dan validasi schema (`t.Object`, `t.String`).
+  - `@elysiajs/swagger` (`^1.3.1`) — Dokumentasi API interaktif berbasis Swagger UI & OpenAPI JSON.
   - `drizzle-orm` (`^0.45.4`) — Query builder & ORM type-safe untuk MySQL.
   - `mysql2` (`^3.26.7`) — Driver koneksi & connection pool MySQL untuk Drizzle ORM.
 - **Dev Dependencies:**
@@ -123,6 +124,16 @@ Skema didefinisikan di `src/db/schema.ts` untuk database MySQL:
 ## Dokumentasi API
 
 Base URL default: `http://localhost:3000`
+
+### Dokumentasi Interaktif (Swagger / OpenAPI)
+Saat server berjalan, Anda dapat melihat dan menguji seluruh endpoint langsung dari browser melalui:
+- **Swagger UI:** `http://localhost:3000/swagger`
+- **OpenAPI JSON:** `http://localhost:3000/swagger/json`
+
+Untuk menguji endpoint terproteksi (`GET /api/users/current` dan `DELETE /api/users/logout`) di Swagger UI:
+1. Jalankan `POST /api/users` lalu `POST /api/users/login` untuk mendapatkan UUID token.
+2. Klik tombol **Authorize** di bagian atas Swagger UI dan masukkan token pada skema `bearerAuth`.
+3. Jalankan **Try it out** pada endpoint yang diinginkan.
 
 ### 1. Root Check — `GET /`
 Mengecek apakah server aktif.

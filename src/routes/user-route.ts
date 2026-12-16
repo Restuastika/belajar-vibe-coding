@@ -97,6 +97,12 @@ export const userRoute = new Elysia({ prefix: "/api" })
         }),
         password: t.String({ minLength: 1 }),
       }),
+      detail: {
+        tags: ["Users"],
+        summary: "Register user baru",
+        description:
+          "Mendaftarkan user baru dengan validasi panjang maksimal 255 karakter dan hashing password bcrypt.",
+      },
     },
   )
   .post(
@@ -135,6 +141,12 @@ export const userRoute = new Elysia({ prefix: "/api" })
         }),
         password: t.String({ minLength: 1 }),
       }),
+      detail: {
+        tags: ["Users"],
+        summary: "Login user dan dapatkan session token",
+        description:
+          "Memverifikasi email dan password lalu mengembalikan UUID session token.",
+      },
     },
   )
   .get("/users/current", async ({ request, set }) => {
@@ -153,6 +165,15 @@ export const userRoute = new Elysia({ prefix: "/api" })
 
       throw error;
     }
+  },
+  {
+    detail: {
+      tags: ["Users"],
+      summary: "Ambil profil user yang sedang login",
+      description:
+        "Mengambil data user aktif berdasarkan Bearer session token tanpa menyertakan password.",
+      security: [{ bearerAuth: [] }],
+    },
   })
   .delete("/users/logout", async ({ request, set }) => {
     try {
@@ -172,4 +193,13 @@ export const userRoute = new Elysia({ prefix: "/api" })
 
       throw error;
     }
+  },
+  {
+    detail: {
+      tags: ["Users"],
+      summary: "Logout user dan hapus session",
+      description:
+        "Menghapus session token aktif dari database sehingga token tidak dapat digunakan kembali.",
+      security: [{ bearerAuth: [] }],
+    },
   });
