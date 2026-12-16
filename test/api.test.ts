@@ -1,5 +1,6 @@
 import { afterAll, beforeEach, describe, expect, it } from "bun:test";
 import { eq } from "drizzle-orm";
+import { app } from "../src/index.ts";
 import { db, pool } from "../src/db/index.ts";
 import { sessions, users } from "../src/db/schema.ts";
 import {
@@ -37,6 +38,37 @@ describe("API Test Suite", () => {
         status: "ok",
         database: "connected",
       });
+    });
+  });
+
+  describe("Swagger Documentation", () => {
+    it("GET /swagger returns 200 and Swagger UI HTML", async () => {
+      const response = await app.handle(new Request("http://localhost/swagger"));
+      const html = await response.text();
+
+      expect(response.status).toBe(200);
+      expect(response.headers.get("content-type")).toContain("text/html");
+      expect(html.toLowerCase()).toContain("swagger");
+    });
+
+    it("GET /swagger/json returns valid OpenAPI spec with user endpoints and bearerAuth", async () => {
+      const res = await requestJson("/swagger/json");
+
+      expect(res.status).toBe(200);
+      expect(typeof res.json.openapi).toBe("string");
+
+      const paths = res.json.paths as Record<string, unknown>;
+      expect(paths["/"]).toBeDefined();
+      expect(paths["/health"]).toBeDefined();
+      expect(paths["/api/users"]).toBeDefined();
+      expect(paths["/api/users/login"]).toBeDefined();
+      expect(paths["/api/users/current"]).toBeDefined();
+      expect(paths["/api/users/logout"]).toBeDefined();
+
+      const components = res.json.components as {
+        securitySchemes?: Record<string, unknown>;
+      };
+      expect(components?.securitySchemes?.bearerAuth).toBeDefined();
     });
   });
 
